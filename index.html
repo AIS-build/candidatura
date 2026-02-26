@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIS — Candidatura Selezionata</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@400;700;800&family=JetBrains+Mono:wght@400;500;700&family=Barlow+Condensed:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #02040a;
+    --deep: #050b14;
+    --panel: #091422;
+    --gold: #00d4ff;
+    --gold-light: #00d4ff;
+    --gold-dim: rgba(0,212,255,0.08);
+    --white: #f0f8ff;
+    --muted: #7aadca;
+    --border: rgba(0,212,255,0.12);
+    --red: #ff2050;
+    --glow: rgba(0,212,255,0.3);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Syne', sans-serif;
+    font-weight: 400;
+    min-height: 100vh;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor {
+    width: 8px; height: 8px;
+    background: var(--gold);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.1s ease;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1px solid rgba(0,212,255,0.5);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9998;
+    transition: transform 0.25s ease, width 0.2s, height 0.2s, border-color 0.2s;
+  }
+  .cursor-ring.hover {
+    width: 60px; height: 60px;
+    border-color: var(--gold);
+  }
+
+  /* NOISE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.6;
+  }
+
+  /* GRID BACKGROUND */
+  .grid-bg {
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    z-index: 0;
+    pointer-events: none;
+    animation: gridShift 20s linear infinite;
+  }
+  @keyframes gridShift {
+    0%{background-position:0 0;}
+    100%{background-position:60px 60px;}
+  }
+
+  /* GLOW ORBS */
+  .orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(120px);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .orb-1 {
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(0,212,255,0.06) 0%, transparent 70%);
+    top: -200px; right: -100px;
+    animation: float1 12s ease-in-out infinite;
+  }
+  .orb-2 {
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(255,42,109,0.04) 0%, transparent 70%);
+    bottom: 0; left: -150px;
+    animation: float2 15s ease-in-out infinite;
+  }
+
+  @keyframes float1 {
+    0%, 100% { transform: translate(0,0); }
+    50% { transform: translate(-30px, 40px); }
+  }
+  @keyframes float2 {
+    0%, 100% { transform: translate(0,0); }
+    50% { transform: translate(30px,-30px); }
+  }
+
+  /* LAYOUT */
+  .wrapper {
+    position: relative; z-index: 2;
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 0 28px;
+  }
+
+  /* HEADER BAR */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 32px 0 0;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 24px;
+    margin-bottom: 80px;
+  }
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 7px;
+    font-weight: 600;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    text-transform: uppercase;
+  }
+  .topbar-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 0.25em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  /* HERO */
+  .hero {
+    margin-bottom: 80px;
+    opacity: 0;
+    transform: translateY(30px);
+    animation: fadeUp 1s ease 0.2s forwards;
+  }
+  .hero-pretag {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px; letter-spacing: 4px; color: var(--gold);
+    text-transform: uppercase; margin-bottom: 28px;
+  }
+  .hero-pretag::before {
+    content: '▶ ';
+  }
+  .hero h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(48px, 7vw, 80px);
+    line-height: 1.05;
+    color: var(--white);
+    margin-bottom: 32px;
+    font-weight: 400;
+  }
+  .hero h1 em {
+    font-style: italic;
+    color: var(--gold-light);
+  }
+  .hero-sub {
+    font-size: 15px;
+    line-height: 1.9;
+    color: var(--muted);
+    max-width: 560px;
+    margin-bottom: 40px;
+  }
+
+  /* STATS ROW */
+  .stats {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    margin-bottom: 80px;
+    opacity: 0;
+    animation: fadeUp 1s ease 0.5s forwards;
+  }
+  .stat {
+    background: var(--panel);
+    padding: 28px 24px;
+    text-align: center;
+  }
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 36px;
+    font-weight: 300;
+    color: var(--gold);
+    display: block;
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+  .stat-label {
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  /* MANIFESTO BLOCK */
+  .manifesto {
+    border-left: 1px solid var(--gold);
+    padding: 4px 0 4px 32px;
+    margin-bottom: 80px;
+    opacity: 0;
+    animation: fadeUp 1s ease 0.7s forwards;
+  }
+  .manifesto p {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: clamp(16px, 2.2vw, 20px);
+    line-height: 1.7;
+    color: var(--muted);
+  }
+  .manifesto p strong {
+    color: var(--white);
+    font-weight: 400;
+  }
+
+  /* WHAT YOU GET */
+  .get-block {
+    margin-bottom: 80px;
+    opacity: 0;
+    animation: fadeUp 1s ease 0.9s forwards;
+  }
+  .section-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 8px; letter-spacing: 4px; color: var(--gold);
+    text-transform: uppercase; margin-bottom: 32px;
+    display: flex; align-items: center; gap: 14px;
+    opacity: .8;
+  }
+  .section-tag::before { content: '▶ '; }
+  .section-tag::after {
+    content: ''; flex: 1; height: 1px; background: var(--border);
+  }
+  .get-item {
+    display: flex; align-items: flex-start; gap: 20px;
+    padding: 24px 0;
+    border-bottom: 1px solid rgba(0,212,255,0.08);
+  }
+  .get-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--gold);
+    letter-spacing: 0.1em;
+    min-width: 30px;
+    padding-top: 2px;
+  }
+  .get-text strong {
+    display: block;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--white);
+    margin-bottom: 6px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 16px;
+  }
+  .get-text p {
+    font-size: 12px;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.8;
+  }
+
+  /* WARNING BOX */
+  .warning-box {
+    border: 1px solid rgba(255,42,109,0.5);
+    background: rgba(255,42,109,0.05);
+    padding: 28px 32px;
+    margin-bottom: 80px;
+    opacity: 0;
+    animation: fadeUp 1s ease 1s forwards;
+  }
+  .warning-box .warn-tag {
+    font-size: 9px; letter-spacing: 0.3em; color: #c0392b;
+    text-transform: uppercase; margin-bottom: 16px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .warning-box .warn-tag::before {
+    content: '—';
+  }
+  .warning-box p {
+    font-size: 12px; line-height: 1.9; color: var(--muted);
+  }
+  .warning-box p strong { color: var(--white); font-weight: 400; }
+
+  /* FORM SECTION */
+  .form-section {
+    margin-bottom: 100px;
+    opacity: 0;
+    animation: fadeUp 1s ease 1.1s forwards;
+  }
+  .form-header {
+    margin-bottom: 48px;
+  }
+  .form-header h2 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: clamp(24px, 4vw, 38px);
+    font-weight: 400;
+    color: var(--white);
+    line-height: 1.2;
+    margin-bottom: 16px;
+  }
+  .form-header p {
+    font-size: 12px; color: var(--muted); line-height: 1.8;
+  }
+
+  /* STEP INDICATOR */
+  .step-indicator {
+    display: flex; align-items: center; gap: 0;
+    margin-bottom: 48px;
+  }
+  .step-dot {
+    width: 32px; height: 32px;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; letter-spacing: 0.05em;
+    color: var(--muted);
+    transition: all 0.4s ease;
+    background: var(--panel);
+    position: relative;
+  }
+  .step-dot.active {
+    border-color: var(--gold);
+    color: var(--gold);
+    box-shadow: 0 0 20px rgba(0,212,255,0.2);
+  }
+  .step-dot.done {
+    border-color: var(--gold);
+    background: var(--gold);
+    color: var(--black);
+  }
+  .step-dot.done::after {
+    content: '✓';
+    font-size: 11px;
+  }
+  .step-line {
+    flex: 1; height: 1px;
+    background: var(--border);
+    transition: background 0.4s ease;
+  }
+  .step-line.done { background: var(--gold); }
+
+  /* FORM STEPS */
+  .form-step { display: none; }
+  .form-step.active { display: block; }
+
+  /* PRE-QUALIFY STEP */
+  .prequalify-question {
+    margin-bottom: 40px;
+  }
+  .prequalify-question label {
+    display: block;
+    font-size: 11px; letter-spacing: 0.15em; color: var(--gold);
+    text-transform: uppercase; margin-bottom: 16px;
+  }
+  .prequalify-question .q-text {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: clamp(16px, 2.5vw, 21px);
+    color: var(--white);
+    line-height: 1.4;
+    margin-bottom: 20px;
+    font-weight: 400;
+  }
+  .option-cards {
+    display: grid;
+    gap: 10px;
+  }
+  .option-card {
+    display: flex; align-items: center; gap: 16px;
+    padding: 18px 22px;
+    border: 1px solid rgba(0,212,255,0.15);
+    background: var(--panel);
+    cursor: none;
+    transition: all 0.25s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .option-card::before {
+    content: '';
+    position: absolute; left: 0; top: 0; bottom: 0;
+    width: 0;
+    background: var(--gold-dim);
+    transition: width 0.3s ease;
+  }
+  .option-card:hover::before { width: 100%; }
+  .option-card:hover {
+    border-color: rgba(0,212,255,0.4);
+  }
+  .option-card.selected {
+    border-color: var(--gold);
+    background: var(--gold-dim);
+  }
+  .option-card.selected::before { width: 100%; }
+  .option-radio {
+    width: 18px; height: 18px;
+    border: 1px solid rgba(0,212,255,0.4);
+    border-radius: 50%;
+    flex-shrink: 0;
+    position: relative;
+    transition: all 0.2s;
+  }
+  .option-card.selected .option-radio {
+    border-color: var(--gold);
+    background: var(--gold);
+    box-shadow: 0 0 10px rgba(0,212,255,0.3);
+  }
+  .option-card.selected .option-radio::after {
+    content: '';
+    position: absolute; inset: 4px;
+    background: var(--black);
+    border-radius: 50%;
+  }
+  .option-text {
+    font-size: 13px; color: var(--muted);
+    line-height: 1.5;
+    position: relative; z-index: 1;
+    transition: color 0.2s;
+  }
+  .option-card.selected .option-text { color: var(--white); }
+
+  /* REJECTION SCREEN */
+  .rejection-screen {
+    display: none;
+    text-align: center;
+    padding: 60px 20px;
+    border: 1px solid rgba(255,42,109,0.3);
+    background: rgba(255,42,109,0.04);
+  }
+  .rejection-screen.visible { display: block; }
+  .rejection-screen h3 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 26px;
+    color: var(--white);
+    margin-bottom: 16px;
+    font-weight: 400;
+  }
+  .rejection-screen p {
+    font-size: 12px; color: var(--muted); line-height: 1.9; max-width: 420px; margin: 0 auto;
+  }
+
+  /* FULL FORM (step 2) */
+  .field-group {
+    margin-bottom: 32px;
+  }
+  .field-label {
+    display: block;
+    font-size: 9px; letter-spacing: 0.25em; color: var(--gold);
+    text-transform: uppercase; margin-bottom: 10px;
+  }
+  .field-sublabel {
+    display: block;
+    font-size: 11px; color: var(--muted); margin-bottom: 14px; line-height: 1.6;
+  }
+  .field-input, .field-select, .field-textarea {
+    width: 100%;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--white);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    padding: 16px 18px;
+    outline: none;
+    transition: all 0.25s ease;
+    -webkit-appearance: none;
+    border-radius: 0;
+  }
+  .field-input:focus, .field-select:focus, .field-textarea:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 20px rgba(0,212,255,0.1);
+  }
+  .field-textarea { min-height: 100px; resize: vertical; }
+  .field-select { cursor: none; }
+  .field-select option { background: #070a14; color: var(--white); }
+
+  .field-input::placeholder, .field-textarea::placeholder {
+    color: rgba(240,236,228,0.2);
+  }
+
+  /* BUDGET SELECT CARDS */
+  .budget-cards {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  @media(max-width: 520px) { .budget-cards { grid-template-columns: 1fr; } }
+
+  /* DATE GRID */
+  .date-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  @media(max-width: 520px) { .date-grid { grid-template-columns: 1fr; } }
+
+  /* DIVIDER */
+  .form-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 40px 0;
+  }
+
+  /* SUBMIT BUTTON */
+  .submit-btn {
+    display: inline-flex; align-items: center; gap: 16px;
+    padding: 20px 40px;
+    background: var(--gold);
+    color: var(--black);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    border: none;
+    cursor: none;
+    transition: all 0.3s ease;
+    width: 100%;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .submit-btn::before {
+    content: '';
+    position: absolute; left: -100%; top: 0; bottom: 0; width: 100%;
+    background: var(--gold-light);
+    transition: left 0.4s ease;
+  }
+  .submit-btn:hover::before { left: 0; }
+  .submit-btn:hover { background: var(--white); box-shadow: 0 0 32px var(--glow); }
+  .submit-btn span { position: relative; z-index: 1; }
+  .submit-btn .arrow { font-size: 16px; position: relative; z-index: 1; transition: transform 0.3s; }
+  .submit-btn:hover .arrow { transform: translateX(4px); }
+
+  .next-btn {
+    display: inline-flex; align-items: center; gap: 12px;
+    padding: 16px 32px;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    background: transparent;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: none;
+    transition: all 0.3s ease;
+    margin-top: 32px;
+    clip-path: polygon(6px 0%,100% 0%,calc(100% - 6px) 100%,0% 100%);
+  }
+  .next-btn:hover { background: var(--gold-dim); }
+  .next-btn:disabled { opacity: 0.3; pointer-events: none; }
+
+  /* SUCCESS SCREEN */
+  #success-screen {
+    display: none;
+    text-align: center;
+    padding: 80px 20px;
+  }
+  #success-screen.visible { display: block; }
+  .success-icon {
+    width: 70px; height: 70px;
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 32px;
+    font-size: 24px;
+    box-shadow: 0 0 40px rgba(0,212,255,0.15);
+    animation: pulse-ring 3s ease infinite;
+  }
+  @keyframes pulse-ring {
+    0%, 100% { box-shadow: 0 0 40px rgba(0,212,255,0.15); }
+    50% { box-shadow: 0 0 60px rgba(0,212,255,0.3); }
+  }
+  #success-screen h2 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 32px; font-weight: 400;
+    color: var(--white); margin-bottom: 16px;
+  }
+  #success-screen p { font-size: 12px; color: var(--muted); line-height: 1.9; max-width: 420px; margin: 0 auto; }
+
+  /* FOOTER */
+  .footer {
+    border-top: 1px solid var(--border);
+    padding: 32px 0;
+    margin-top: 60px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .footer-logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 14px;
+    letter-spacing: 5px; letter-spacing: 0.3em; color: var(--gold); opacity: 0.5;
+  }
+  .footer-note { font-size: 9px; color: var(--muted); letter-spacing: 0.15em; }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--black); }
+  ::-webkit-scrollbar-thumb { background: rgba(0,212,255,0.3); }
+
+  /* SCAN LINE EFFECT (subtle) */
+  .scan-line {
+    position: fixed; top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(0,212,255,0.15), transparent);
+    animation: scan 6s linear infinite;
+    pointer-events: none; z-index: 3;
+  }
+  @keyframes scan {
+    0% { top: 0; }
+    100% { top: 100vh; }
+  }
+
+  /* MOBILE */
+  @media(max-width: 600px) {
+    .stats { grid-template-columns: 1fr; }
+    .topbar-tag { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+<div class="grid-bg"></div>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="scan-line"></div>
+
+<div class="wrapper">
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="logo">AIS</div>
+    <div class="topbar-tag">Artificial Intelligence Systems — Accesso Riservato</div>
+  </div>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-pretag">Selezione Partner — <span style="color:var(--gold-light)">5 posti disponibili questo mese</span></div>
+    <h1>Non vendiamo.<br><em>Selezioniamo.</em></h1>
+    <p class="hero-sub">
+      Ogni mese apriamo un numero limitato di posti — Non cerchiamo "clienti" ma partner con cui costruire qualcosa di duraturo.
+    </p>
+  </div>
+
+  <!-- AVAILABILITY BAR -->
+  <div style="margin-bottom:60px;opacity:0;animation:fadeUp 1s ease 0.4s forwards;border:1px solid rgba(0,212,255,0.25);padding:28px 32px;background:rgba(0,212,255,0.03);">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+      <div>
+        <span style="font-size:9px;letter-spacing:0.25em;color:var(--gold);text-transform:uppercase;display:block;margin-bottom:6px;">Disponibilità questo mese</span>
+        <span style="font-family:'Barlow Condensed',sans-serif;font-size:22px;color:var(--white);font-weight:400;">5 <span style="font-size:13px;color:var(--muted);font-family:'JetBrains Mono',monospace;">/ 10 posti ancora aperti</span></span>
+      </div>
+      <div style="text-align:right;">
+        <span style="display:inline-block;width:10px;height:10px;background:var(--gold);border-radius:50%;box-shadow:0 0 12px rgba(0,212,255,0.6);animation:pulse-ring 2s ease infinite;"></span>
+        <span style="font-size:9px;letter-spacing:0.15em;color:var(--gold);margin-left:8px;text-transform:uppercase;">Selezione aperta</span>
+      </div>
+    </div>
+    <div style="height:3px;background:rgba(0,212,255,0.12);position:relative;margin-bottom:16px;border-radius:1px;">
+      <div style="position:absolute;left:0;top:0;bottom:0;width:50%;background:linear-gradient(90deg,var(--gold),var(--gold-light));box-shadow:0 0 16px rgba(0,212,255,0.5);border-radius:1px;"></div>
+    </div>
+    <p style="font-size:11px;color:var(--muted);line-height:1.8;">I posti si chiudono quando raggiungono la capacità massima del mese. Non è una tattica — è semplicemente come lavoriamo: ogni partnership che iniziamo riceve attenzione totale. E quella non è una risorsa che si dilata all'infinito.</p>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats">
+    <div class="stat">
+      <span class="stat-num">—90%</span>
+      <span class="stat-label">Riduzione costi operativi media</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">10</span>
+      <span class="stat-label">Posti disponibili al mese — non uno di più</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">24H</span>
+      <span class="stat-label">Risposta dopo la selezione</span>
+    </div>
+  </div>
+
+  <!-- MANIFESTO -->
+  <div class="manifesto">
+    <p>
+      <strong>Siamo già impegnati su progetti da centinaia di migliaia di euro.</strong> Non abbiamo bisogno di "vendere di più". Per questo ogni mese scegliamo pochi imprenditori selezionati — quelli con la testa giusta, la struttura adeguata, e la volontà concreta di evolvere — e mettiamo a loro disposizione la nostra metodologia completa. <strong>Il motivo è semplice: vogliamo scegliere bene con chi lavorare, non vendere a chiunque. E chi scegliamo, lo scegliamo per costruire una collaborazione duratura.</strong>
+    </p>
+  </div>
+
+  <!-- COSA OTTIENI -->
+  <div class="get-block">
+    <div style="margin-bottom:40px;">
+      <div class="section-tag" style="margin-bottom:12px;">Accesso selezionato</div>
+      <div style="font-family:'Barlow Condensed',sans-serif;font-size:clamp(26px,4vw,38px);color:var(--white);font-weight:400;line-height:1.15;">Cosa ottieni<br><em style="color:var(--gold-light);">se vieni selezionato</em></div>
+    </div>
+    <div class="get-item">
+      <div class="get-num">01</div>
+      <div class="get-text">
+        <strong>Consulenza strategica completa — valore minimo €10.000, inclusa per te</strong>
+        <p>Analizziamo ogni area della tua operatività in profondità, identifichiamo dove stai perdendo denaro reale e consegniamo un report su misura con priorità d'intervento, soluzioni specifiche e ROI atteso. Quello che le grandi aziende pagano decine di migliaia di euro per ricevere — tu lo ottieni come parte del processo di accesso.</p>
+      </div>
+    </div>
+    <div class="get-item">
+      <div class="get-num">02</div>
+      <div class="get-text">
+        <strong>Le stesse strategie operative che attuiamo con i nostri clienti Enterprise</strong>
+        <p>Non metodologie adattate al ribasso. Gli stessi processi, le stesse logiche di intervento, la stessa profondità di analisi che applichiamo alle aziende più strutturate — calati sulla tua realtà specifica.</p>
+      </div>
+    </div>
+    <div class="get-item">
+      <div class="get-num">03</div>
+      <div class="get-text">
+        <strong>Supporto diretto del team senior — senza intermediari, per tutta la durata</strong>
+        <p>Nessun account manager. Nessun passaggio di consegne. Chi analizza la tua azienda è lo stesso team che costruisce e mantiene la soluzione. Sempre.</p>
+      </div>
+    </div>
+    <div class="get-item" style="border-bottom:none;background:rgba(0,212,255,0.03);border:1px solid rgba(0,212,255,0.2);padding:28px 24px;margin-top:8px;">
+      <div class="get-num" style="color:var(--gold-light);">04</div>
+      <div class="get-text">
+        <strong style="font-family:'Barlow Condensed',sans-serif;font-size:clamp(17px,2.5vw,22px);color:var(--gold-light);">Vantaggio sleale.</strong>
+        <p style="margin-top:10px;">Ti mettiamo in mano lo stesso "motore" AI che stanno usando i nostri clienti Enterprise per competere in Serie A. Un sistema operativo di automazione che taglia tempi e costi fino al <strong style="color:var(--white);">90%</strong> e libera crescita reale. Non un semplice servizio — <strong style="color:var(--white);">una vera macchina autonoma.</strong></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROCESS STRIP -->
+  <div style="margin-bottom:80px;opacity:0;animation:fadeUp 1s ease 0.95s forwards;">
+    <div class="section-tag" style="margin-bottom:28px;">Come funziona</div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);">
+      <div style="background:var(--deep);padding:24px 20px;text-align:center;">
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:700;color:var(--gold);margin-bottom:10px;">I</div>
+        <div style="font-size:11px;color:var(--white);margin-bottom:8px;font-family:'Barlow Condensed',sans-serif;font-size:14px;">Costruiamo</div>
+        <div style="font-size:10px;color:var(--muted);line-height:1.7;">Progettiamo la soluzione sulla tua realtà specifica</div>
+      </div>
+      <div style="background:var(--deep);padding:24px 20px;text-align:center;border-left:1px solid var(--border);border-right:1px solid var(--border);">
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:700;color:var(--gold);margin-bottom:10px;">II</div>
+        <div style="font-size:11px;color:var(--white);margin-bottom:8px;font-family:'Barlow Condensed',sans-serif;font-size:14px;">Testiamo insieme</div>
+        <div style="font-size:10px;color:var(--muted);line-height:1.7;">La vedi funzionare prima di impegnarti economicamente</div>
+      </div>
+      <div style="background:var(--deep);padding:24px 20px;text-align:center;">
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:28px;font-weight:700;color:var(--gold);margin-bottom:10px;">III</div>
+        <div style="font-size:11px;color:var(--white);margin-bottom:8px;font-family:'Barlow Condensed',sans-serif;font-size:14px;">Consegniamo</div>
+        <div style="font-size:10px;color:var(--muted);line-height:1.7;">Pagamento completo solo alla consegna finale</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WARNING -->
+  <div class="warning-box">
+    <div class="warn-tag">Leggi questo prima di procedere</div>
+    <p>
+      Questa selezione è pensata per imprenditori <strong>decisi a investire in soluzioni concrete</strong> per la loro realtà. Non è il posto giusto per chi cerca solo informazioni — questo è lo step per chi vuole agire davvero. <strong>Se non sei ancora sicuro di voler investire in soluzioni AI concretamente, ti chiediamo di aspettare.</strong> Non perché non "facciamo per te" — ma perché sprecheremmo il tuo tempo e il nostro.
+    </p>
+  </div>
+
+  <!-- FORM SECTION -->
+  <div class="form-section" id="formSection">
+    <div class="form-header">
+      <h2>Inizia la candidatura</h2>
+      <p>Due fasi. La prima è una pre-qualifica rapida — 3 domande che stabiliscono se c'è allineamento reale. Se superi questa fase, accedi al form completo dove ci racconti la tua realtà in dettaglio.</p>
+    </div>
+
+    <!-- STEP INDICATOR -->
+    <div class="step-indicator">
+      <div class="step-dot active" id="dot1">1</div>
+      <div class="step-line" id="line1"></div>
+      <div class="step-dot" id="dot2">2</div>
+      <div class="step-line" id="line2"></div>
+      <div class="step-dot" id="dot3">✓</div>
+    </div>
+
+    <!-- REJECTION -->
+    <div class="rejection-screen" id="rejectionScreen">
+      <h3 id="rejection-title">Non è il momento giusto.</h3>
+      <p id="rejection-body">Sulla base delle tue risposte, al momento non siamo il partner adatto per la tua situazione. Non è un giudizio — è rispetto per il tuo tempo e il nostro. Quando sei pronto a ragionare in termini di investimento concreto, la candidatura è sempre aperta.</p>
+    </div>
+
+    <!-- STEP 1: PRE-QUALIFY -->
+    <div class="form-step active" id="step1">
+
+      <div class="prequalify-question">
+        <label>Domanda 01 / 03</label>
+        <div class="q-text">Qual è il fatturato annuo attuale della tua azienda?</div>
+        <div class="option-cards" id="q1">
+          <div class="option-card" data-q="1" data-v="pass" onclick="selectOption(this, 'q1')">
+            <div class="option-radio"></div>
+            <div class="option-text">Tra €200.000 e €1 milione</div>
+          </div>
+          <div class="option-card" data-q="1" data-v="pass" onclick="selectOption(this, 'q1')">
+            <div class="option-radio"></div>
+            <div class="option-text">Tra €1 milione e €5 milioni</div>
+          </div>
+          <div class="option-card" data-q="1" data-v="pass" onclick="selectOption(this, 'q1')">
+            <div class="option-radio"></div>
+            <div class="option-text">Oltre €5 milioni</div>
+          </div>
+          <div class="option-card" data-q="1" data-v="conditional" onclick="selectOption(this, 'q1')">
+            <div class="option-radio"></div>
+            <div class="option-text">Sono in fase di avvio o sotto i €200.000</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="prequalify-question">
+        <label>Domanda 02 / 03</label>
+        <div class="q-text">Come descrivi la tua posizione rispetto all'investimento in AI?</div>
+        <div class="option-cards" id="q2">
+          <div class="option-card" data-q="2" data-v="pass" onclick="selectOption(this, 'q2')">
+            <div class="option-radio"></div>
+            <div class="option-text">Sono pronto a investire se la soluzione dimostra un ROI chiaro e misurabile</div>
+          </div>
+          <div class="option-card" data-q="2" data-v="pass" onclick="selectOption(this, 'q2')">
+            <div class="option-radio"></div>
+            <div class="option-text">Ho già budget allocato e sto valutando il partner giusto</div>
+          </div>
+          <div class="option-card" data-q="2" data-v="fail" onclick="selectOption(this, 'q2')">
+            <div class="option-radio"></div>
+            <div class="option-text">Se riesco a trovare un'opzione particolarmente economica può essere interessante</div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="prequalify-question">
+        <label>Domanda 03 / 03</label>
+        <div class="q-text">Sei il decisore finale degli investimenti nella tua azienda?</div>
+        <div class="option-cards" id="q3">
+          <div class="option-card" data-q="3" data-v="pass" onclick="selectOption(this, 'q3')">
+            <div class="option-radio"></div>
+            <div class="option-text">Sì, sono il founder / CEO / proprietario e decido autonomamente</div>
+          </div>
+          <div class="option-card" data-q="3" data-v="pass" onclick="selectOption(this, 'q3')">
+            <div class="option-radio"></div>
+            <div class="option-text">Sono un C-level con potere decisionale diretto su questo tipo di investimento</div>
+          </div>
+          <div class="option-card" data-q="3" data-v="conditional" onclick="selectOption(this, 'q3')">
+            <div class="option-radio"></div>
+            <div class="option-text">Devo coinvolgere altri nel processo decisionale</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FOLLOW-UP: budget per startup -->
+      <div class="prequalify-question" id="fup_budget" style="display:none;border-left:1px solid rgba(0,212,255,0.3);padding-left:24px;margin-top:-16px;">
+        <label>Domanda aggiuntiva</label>
+        <div class="q-text">Hai budget dedicato o stanziabile se formuliamo un piano strutturato su misura?</div>
+        <div class="option-cards" id="q_fup_budget">
+          <div class="option-card" data-v="pass" onclick="selectFup(this,'q_fup_budget')">
+            <div class="option-radio"></div>
+            <div class="option-text">Sì — ho budget pronto o approvabile davanti a un piano concreto</div>
+          </div>
+          <div class="option-card" data-v="fail" onclick="selectFup(this,'q_fup_budget')">
+            <div class="option-radio"></div>
+            <div class="option-text">No — non ho ancora budget disponibile da dedicare</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FOLLOW-UP: decisore presente in call -->
+      <div class="prequalify-question" id="fup_decisore" style="display:none;border-left:1px solid rgba(0,212,255,0.3);padding-left:24px;margin-top:-16px;">
+        <label>Domanda aggiuntiva</label>
+        <div class="q-text">Il titolare o chi ha potere decisionale finale sarà presente alla sessione?</div>
+        <div class="option-cards" id="q_fup_decisore">
+          <div class="option-card" data-v="pass" onclick="selectFup(this,'q_fup_decisore')">
+            <div class="option-radio"></div>
+            <div class="option-text">Sì — sarà presente e potrà decidere direttamente</div>
+          </div>
+          <div class="option-card" data-v="fail" onclick="selectFup(this,'q_fup_decisore')">
+            <div class="option-radio"></div>
+            <div class="option-text">No — dovrò riportare quanto emerso prima di decidere</div>
+          </div>
+        </div>
+      </div>
+
+      <button class="next-btn" id="nextBtn1" onclick="evaluateStep1()" disabled>
+        <span>Verifica idoneità</span> <span>→</span>
+      </button>
+
+    </div>
+
+    <!-- STEP 2: FULL FORM -->
+    <div class="form-step" id="step2">
+
+      <div class="field-group">
+        <label class="field-label">Nome e Cognome</label>
+        <input type="text" class="field-input" id="f_nome" placeholder="Il tuo nome completo" required>
+      </div>
+
+      <div class="date-grid">
+        <div class="field-group">
+          <label class="field-label">Ruolo in azienda</label>
+          <input type="text" class="field-input" id="f_ruolo" placeholder="es. CEO, Founder, COO">
+        </div>
+        <div class="field-group">
+          <label class="field-label">Nome Azienda</label>
+          <input type="text" class="field-input" id="f_azienda" placeholder="Ragione sociale">
+        </div>
+      </div>
+
+      <div class="date-grid">
+        <div class="field-group">
+          <label class="field-label">Email</label>
+          <input type="email" class="field-input" id="f_email" placeholder="email@azienda.com">
+        </div>
+        <div class="field-group">
+          <label class="field-label">Telefono</label>
+          <input type="tel" class="field-input" id="f_tel" placeholder="+39 333 000 0000">
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Settore di attività</label>
+        <select class="field-select" id="f_settore">
+          <option value="" disabled selected>Seleziona il tuo settore</option>
+          <option>E-commerce / Retail</option>
+          <option>Manifatturiero / Produzione</option>
+          <option>Servizi professionali / Consulenza</option>
+          <option>Immobiliare</option>
+          <option>Ristorazione / Hospitality</option>
+          <option>Sanità / Healthcare</option>
+          <option>Tecnologia / SaaS</option>
+          <option>Logistica / Distribuzione</option>
+          <option>Formazione / Education</option>
+          <option>Altro</option>
+        </select>
+      </div>
+
+      <div class="form-divider"></div>
+
+      <div class="field-group">
+        <label class="field-label">Dove stai perdendo più denaro oggi?</label>
+        <span class="field-sublabel">Sii specifico. Processi manuali, customer care, errori operativi, costi di personale, inefficienze gestionali — descrivi la realtà, non quello che pensi vogliamo sentire.</span>
+        <textarea class="field-textarea" id="f_problema" placeholder="Descrivi il problema principale che vuoi risolvere..."></textarea>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Hai già provato soluzioni AI o software di automazione?</label>
+        <div class="option-cards" id="q_ai" style="grid-template-columns:1fr 1fr;">
+          <div class="option-card" onclick="selectOption(this,'q_ai')">
+            <div class="option-radio"></div>
+            <div class="option-text">Sì, con scarsi risultati</div>
+          </div>
+          <div class="option-card" onclick="selectOption(this,'q_ai')">
+            <div class="option-radio"></div>
+            <div class="option-text">Sì, con buoni risultati — voglio fare di più</div>
+          </div>
+          <div class="option-card" onclick="selectOption(this,'q_ai')">
+            <div class="option-radio"></div>
+            <div class="option-text">No, è la prima volta che mi avvicino</div>
+          </div>
+          <div class="option-card" onclick="selectOption(this,'q_ai')">
+            <div class="option-radio"></div>
+            <div class="option-text">Ho valutato ma non ho ancora acquistato nulla</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Budget indicativo che sei disposto a considerare</label>
+        <span class="field-sublabel">Non è un vincolo — ci serve per capire se quello che costruiremo insieme ha senso per la tua situazione attuale.</span>
+        <div class="budget-cards" id="q_budget">
+          <div class="option-card" onclick="selectOption(this,'q_budget')">
+            <div class="option-radio"></div>
+            <div class="option-text">€5.000 – €15.000</div>
+          </div>
+          <div class="option-card" onclick="selectOption(this,'q_budget')">
+            <div class="option-radio"></div>
+            <div class="option-text">€15.000 – €40.000</div>
+          </div>
+          <div class="option-card" onclick="selectOption(this,'q_budget')">
+            <div class="option-radio"></div>
+            <div class="option-text">€40.000 – €100.000</div>
+          </div>
+          <div class="option-card" onclick="selectOption(this,'q_budget')">
+            <div class="option-radio"></div>
+            <div class="option-text">Oltre €100.000</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Cosa ti aspetti concretamente da questa collaborazione?</label>
+        <span class="field-sublabel">Risultato concreto, non aspirazione. Risparmio mensile, aumento fatturato, processi eliminati, velocità operativa. Se hai numeri, usali.</span>
+        <textarea class="field-textarea" id="f_obiettivo" placeholder="Descrivi il risultato che cambierebbe davvero le cose per la tua azienda..."></textarea>
+      </div>
+
+      <div class="form-divider"></div>
+
+      <!-- DATE/TIME SELECTION -->
+      <div class="section-tag" style="margin-bottom:24px;">Finestra temporale preferita</div>
+      <p style="font-size:13px;color:var(--muted);line-height:1.8;margin-bottom:28px;">Indica quando preferiresti incontrarci. Riceverai conferma diretta entro 24 ore lavorative da un consulente senior AIS — non da un assistente automatico, non da un CRM.</p>
+
+      <div class="date-grid">
+        <div class="field-group">
+          <label class="field-label">Data preferita</label>
+          <input type="date" class="field-input" id="f_data" min="">
+        </div>
+        <div class="field-group">
+          <label class="field-label">Orario preferito</label>
+          <select class="field-select" id="f_ora">
+            <option value="" disabled selected>Scegli una fascia</option>
+            <option>09:00 – 10:00</option>
+            <option>10:00 – 11:00</option>
+            <option>11:00 – 12:00</option>
+            <option>14:00 – 15:00</option>
+            <option>15:00 – 16:00</option>
+            <option>16:00 – 17:00</option>
+            <option>17:00 – 18:00</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Note aggiuntive (opzionale)</label>
+        <textarea class="field-textarea" id="f_note" placeholder="Qualsiasi altra cosa ritieni utile che sappiamo prima della sessione..." style="min-height:70px;"></textarea>
+      </div>
+
+      <div style="margin-top:40px;">
+        <button class="submit-btn" onclick="submitForm()">
+          <span>Invia candidatura</span>
+          <span class="arrow">→</span>
+        </button>
+        <p style="font-size:10px;color:var(--muted);margin-top:16px;text-align:center;line-height:1.7;">Inviando la candidatura confermo di aver letto i criteri di selezione. La data indicata non è confermata automaticamente — riceverò risposta entro 24H lavorative da un consulente AIS.</p>
+      </div>
+
+    </div>
+
+    <!-- SUCCESS -->
+    <div id="success-screen">
+      <div class="success-icon">✦</div>
+      <h2>Candidatura ricevuta.</h2>
+      <p>La candidatura è nelle nostre mani. Ogni richiesta viene analizzata personalmente — non da un algoritmo. Riceverai una risposta entro 24 ore lavorative da un consulente senior AIS. Se sei stato selezionato, la tua finestra temporale verrà confermata. In caso contrario, ti proporremo subito un'alternativa.</p>
+    </div>
+
+  </div><!-- /form-section -->
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <div class="footer-logo">AIS</div>
+    <div class="footer-note">Processo di selezione riservato — 2025</div>
+  </div>
+
+</div><!-- /wrapper -->
+
+<script>
+  // CURSOR
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.transform = `translate(${mx - 4}px, ${my - 4}px)`;
+  });
+
+  function animateRing() {
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) * 0.12;
+    ring.style.transform = `translate(${rx - 18}px, ${ry - 18}px)`;
+    requestAnimationFrame(animateRing);
+  }
+  animateRing();
+
+  document.querySelectorAll('button, .option-card, input, select, textarea').forEach(el => {
+    el.addEventListener('mouseenter', () => ring.classList.add('hover'));
+    el.addEventListener('mouseleave', () => ring.classList.remove('hover'));
+  });
+
+  // Set min date to tomorrow
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  document.getElementById('f_data').min = tomorrow.toISOString().split('T')[0];
+
+  // OPTION SELECTION
+  const answers = { q1: null, q2: null, q3: null };
+  const fupAnswers = { budget: null, decisore: null };
+
+  function selectOption(card, groupId) {
+    const group = document.getElementById(groupId);
+    if (!group) {
+      const cards = card.closest('.option-cards').querySelectorAll('.option-card');
+      cards.forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+      return;
+    }
+    group.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+
+    if (groupId === 'q1') {
+      answers.q1 = card.dataset.v;
+      // show budget follow-up if conditional
+      const fup = document.getElementById('fup_budget');
+      fup.style.display = answers.q1 === 'conditional' ? 'block' : 'none';
+      if (answers.q1 !== 'conditional') fupAnswers.budget = null;
+    }
+    if (groupId === 'q2') answers.q2 = card.dataset.v;
+    if (groupId === 'q3') {
+      answers.q3 = card.dataset.v;
+      // show decisore follow-up if conditional
+      const fup = document.getElementById('fup_decisore');
+      fup.style.display = answers.q3 === 'conditional' ? 'block' : 'none';
+      if (answers.q3 !== 'conditional') fupAnswers.decisore = null;
+    }
+
+    checkStep1Ready();
+  }
+
+  function selectFup(card, groupId) {
+    const cards = card.closest('.option-cards').querySelectorAll('.option-card');
+    cards.forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+    if (groupId === 'q_fup_budget') fupAnswers.budget = card.dataset.v;
+    if (groupId === 'q_fup_decisore') fupAnswers.decisore = card.dataset.v;
+    checkStep1Ready();
+  }
+
+  function checkStep1Ready() {
+    const btn = document.getElementById('nextBtn1');
+    const q1ok = answers.q1 && (answers.q1 !== 'conditional' || fupAnswers.budget);
+    const q2ok = answers.q2 !== null;
+    const q3ok = answers.q3 && (answers.q3 !== 'conditional' || fupAnswers.decisore);
+    btn.disabled = !(q1ok && q2ok && q3ok);
+  }
+
+  function evaluateStep1() {
+    // Resolve q1
+    let q1pass = answers.q1 === 'pass' || (answers.q1 === 'conditional' && fupAnswers.budget === 'pass');
+    // Resolve q2
+    let q2pass = answers.q2 === 'pass';
+    // Resolve q3
+    let q3pass = answers.q3 === 'pass' || (answers.q3 === 'conditional' && fupAnswers.decisore === 'pass');
+
+    document.getElementById('step1').classList.remove('active');
+    document.getElementById('dot1').classList.remove('active');
+    document.getElementById('dot1').classList.add('done');
+    document.getElementById('dot1').textContent = '';
+
+    if (q1pass && q2pass && q3pass) {
+      goToStep2();
+    } else {
+      // Personalise rejection message
+      let title = 'Non è il momento giusto.';
+      let body = 'Sulla base delle tue risposte, al momento non siamo il partner adatto per la tua situazione. Non è un giudizio — è rispetto per il tuo tempo e il nostro. Quando sei pronto, la candidatura è sempre aperta.';
+
+      if (!q1pass && answers.q1 === 'conditional' && fupAnswers.budget === 'fail') {
+        title = 'Budget non ancora pronto.';
+        body = 'Apprezziamo la tua onestà. Quello che costruiamo richiede un investimento reale — e perché abbia senso, deve esserci budget disponibile o approvabile prima di iniziare. Non cerchiamo chi dobbiamo convincere a spendere: cerchiamo chi sa già cosa vuole e ha le risorse per farlo. Quando sei in quella posizione, la candidatura è aperta.';
+      } else if (!q2pass) {
+        title = 'Non siamo allineati.';
+        body = 'Lavoriamo solo con imprenditori che hanno già deciso di investire concretamente — non con chi sta ancora valutando se farlo o cerca la soluzione più economica. Non è un problema: è semplicemente un disallineamento di fase. Quando sei pronto a ragionare su un investimento reale, torna pure.';
+      } else if (!q3pass && answers.q3 === 'conditional' && fupAnswers.decisore === 'fail') {
+        title = 'Serve chi decide in sala.';
+        body = 'Le nostre sessioni sono progettate per chi ha potere decisionale diretto. Non per raccogliere informazioni da riportare — ma per prendere decisioni concrete sul momento. Se partecipi senza chi può dire sì o no, la sessione non produce nulla per nessuno dei due. Candidati di nuovo quando puoi portare con te chi decide.';
+      }
+
+      document.getElementById('rejection-title').textContent = title;
+      document.getElementById('rejection-body').textContent = body;
+      document.getElementById('rejectionScreen').classList.add('visible');
+    }
+  }
+
+  function goToStep2() {
+    // Update indicators
+    document.getElementById('dot1').classList.remove('active');
+    document.getElementById('dot1').classList.add('done');
+    document.getElementById('dot1').textContent = '';
+    document.getElementById('line1').classList.add('done');
+    document.getElementById('dot2').classList.add('active');
+    document.getElementById('dot2').textContent = '2';
+
+    document.getElementById('step2').classList.add('active');
+    document.getElementById('step2').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function submitForm() {
+    const nome = document.getElementById('f_nome').value.trim();
+    const email = document.getElementById('f_email').value.trim();
+    const azienda = document.getElementById('f_azienda').value.trim();
+    const ruolo = document.getElementById('f_ruolo').value.trim();
+    const tel = document.getElementById('f_tel').value.trim();
+    const settore = document.getElementById('f_settore').value;
+    const problema = document.getElementById('f_problema').value.trim();
+    const obiettivo = document.getElementById('f_obiettivo').value.trim();
+    const data = document.getElementById('f_data').value;
+    const ora = document.getElementById('f_ora').value;
+    const note = document.getElementById('f_note').value.trim();
+
+    const aiSelected = document.querySelector('#q_ai .option-card.selected');
+    const budgetSelected = document.querySelector('#q_budget .option-card.selected');
+    const aiRisposta = aiSelected ? aiSelected.querySelector('.option-text').textContent : 'Non specificato';
+    const budgetRisposta = budgetSelected ? budgetSelected.querySelector('.option-text').textContent : 'Non specificato';
+
+    if (!nome || !email || !problema) {
+      alert('Compila almeno nome, email e descrizione del problema per procedere.');
+      return;
+    }
+
+    const timestamp = new Date().toLocaleString('it-IT', {timeZone: 'Europe/Rome'});
+    const WEBHOOK = 'https://n8n.srv1108272.hstgr.cloud/webhook/db1d91a6-4337-4a11-91e0-891cef717857';
+
+    // Invio via iframe POST — nessun CORS, nessun preflight
+    const iframeId = 'ais_iframe_' + Date.now();
+    const iframe = document.createElement('iframe');
+    iframe.id = iframeId;
+    iframe.name = iframeId;
+    iframe.style.display = 'none';
+    document.body.appendChild(iframe);
+
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = WEBHOOK;
+    form.target = iframeId;
+    form.style.display = 'none';
+
+    const fields = {
+      subject:        'AIS — Nuova candidatura cliente: ' + nome + ' | ' + azienda,
+      timestamp:      timestamp,
+      nome:           nome,
+      email:          email,
+      azienda:        azienda,
+      ruolo:          ruolo,
+      telefono:       tel,
+      settore:        settore || 'Non specificato',
+      problema:       problema,
+      obiettivo:      obiettivo || 'Non specificato',
+      ai_esperienza:  aiRisposta,
+      budget:         budgetRisposta,
+      data_preferita: data || 'Non specificata',
+      ora_preferita:  ora || 'Non specificata',
+      note:           note || '—',
+      fonte:          'AIS Landing Page — Candidatura Clienti',
+      stato:          'NUOVA — da processare'
+    };
+
+    Object.keys(fields).forEach(function(k) {
+      const inp = document.createElement('input');
+      inp.type = 'hidden';
+      inp.name = k;
+      inp.value = fields[k];
+      form.appendChild(inp);
+    });
+
+    document.body.appendChild(form);
+    form.submit();
+
+    setTimeout(function() {
+      if (iframe.parentNode) document.body.removeChild(iframe);
+      if (form.parentNode) document.body.removeChild(form);
+    }, 5000);
+
+    // Mark step indicators: dot2 done, dot3 done (all complete)
+    document.getElementById('dot2').classList.remove('active');
+    document.getElementById('dot2').classList.add('done');
+    document.getElementById('dot2').textContent = '';
+    document.getElementById('line2').classList.add('done');
+    const dot3 = document.getElementById('dot3');
+    dot3.classList.add('done');
+    dot3.textContent = '';
+    dot3.style.borderColor = '';
+    dot3.style.color = '';
+
+    document.getElementById('step2').classList.remove('active');
+    document.getElementById('success-screen').classList.add('visible');
+    document.getElementById('success-screen').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+</script>
+</body>
+</html>
